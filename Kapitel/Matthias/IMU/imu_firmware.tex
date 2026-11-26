@@ -20,6 +20,7 @@ LIS2MDL kontrolliert. Damit wird versichert das die Sensoren Antworten und das
 der Richtige Sensor eingebaut ist. Danach erfolgt ein Software Reset. Dadurch
 wird die IMU in ihre Ausgangskonfiguration zurückgesetzt. Erst danach kann der
 Sensor konfiguriert werden.
+\newpage
 
 \subsubsection{LSM6DSV16X}
 In der LSM6DSV16X \cite{st_lsm6dsv16x} werden Gyroskop und Accelerometer in den \textit{High
@@ -48,6 +49,7 @@ Der Sensor-Hub ließt neue Werte mit 30Hz aus. Da die LIS2MDL selbst nicht keine
 30Hz Sample Rate unterstützt (nur 20Hz oder 50Hz), over sampled sie mit 50Hz.
 Damit wird verhindert, dass die MCU doppelte/veraltete Daten bekommt.
 
+\newpage
 \subsection{IMU auslesne}
 Das auslesen wird über den Interrupt Pin der IMU ausgelöst, diese findet statt
 wenn der FIFO mindestens 30 Batches enthält. Bei diesem Ereignis wird der FIFO
@@ -96,7 +98,7 @@ weiter und gibt kalibrierte Daten, wie auch die Qualität der Calibration aus.
 %kann über das INTERNAL\_FREQ\_FINE register ausgelesen werden, muss auf jeden
 %timestamp/odr angewändet weden
 
-\subsection{sensor Fusion}
+\subsection{Sensor Fusion}
 Für die Verarbeitung der Gyroskop, Accelerometer und Magnetometer werde wurde
 die MotionFX Library von STMicroelectronics \cite{st_motionFX} genugzt. Sie
 supported 6 Achsen, wie auch 9 Achsen Sensor Fuison. Da die IMU mit dem
