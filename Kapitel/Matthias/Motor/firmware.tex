@@ -5,42 +5,42 @@ Die Firmware nutzt die TMC-API \cite{tmc_api} von Analog Devices (aus dem Projek
 übernommen). 
 
 \subsection{Register-Aufbau}
-Der TMC4671 \cite{adi_tmc4671} wird über 32bit Register konfiguriert. Das beinhaltet insgesammt 128 Register. Laut Analog Devices kann ein 32 Bit Register folgendes enthalten: \grqq  Some registers hold 32-bit data fields, some hold 2 x 16-bit data fields and other hold combinations of different data fields with individual data types\grqq\cite[Sec.~7]{adi_tmc4671}. 
+Der TMC4671 \cite{adi_tmc4671} wird über 32-Bit-Register konfiguriert. Insgesamt sind es 128 Register. Laut Analog Devices kann ein 32-Bit-Register Folgendes enthalten: \glqq Some registers hold 32-bit data fields, some hold 2 x 16-bit data fields and other hold combinations of different data fields with individual data types\grqq~\cite[Sec.~7]{adi_tmc4671}. 
 
 \subsection{Initialisierung und Konfiguration}
-Der TMC4671 hat die Möglichkeit für sehr viele verschiedene Anwendungen konfiguriert zu werden. Wie schon in Kapitel \ref{tmcl_ide_features} beschrieben, wurde die Chip-Konfiguration mit der TMCL-IDE durchgeführt und dann in das Programm übernommen. Die meisten davon müssen individuell für jeden Motorausführung bestimmt werden.
-Folgendes wurde in der Software Konfiguriert um Drehmoment und Geschwindigkeit eines BLDC-Motors Regeln zu können und die Geschwindigkeit und Position mit digitalen Hall Sensoren zu messen:
+Der TMC4671 hat die Möglichkeit, für sehr viele verschiedene Anwendungen konfiguriert zu werden. Wie schon in Kapitel \ref{tmcl_ide_features} beschrieben, wurde die Chip-Konfiguration mit der TMCL-IDE durchgeführt und dann in das Programm übernommen. Die meisten Einstellungen müssen individuell für jede Motorausführung bestimmt werden.
+Folgendes wurde in der Software konfiguriert, um Drehmoment und Geschwindigkeit eines BLDC-Motors regeln zu können und die Geschwindigkeit und Position mit digitalen Hall-Sensoren zu messen:
 \begin{itemize}
     \item \textbf{Konfiguration des Motortypen}
         \begin{itemize}
             \item \textbf{Motortyp} wird auf BLDC-Motor gesetzt
-            \item \textbf{Polpaare:} Beschreibt wie viele elektrische Umdrehungen equivalent zu eine Mechanische Umdrehung des Motors sind. \cite[Sec.~4.3.2]{adi_tmc4671}
+            \item \textbf{Polpaare:} Beschreibt, wie viele elektrische Umdrehungen äquivalent zu einer mechanischen Umdrehung des Motors sind. \cite[Sec.~4.3.2]{adi_tmc4671}
         \end{itemize}
-    \item \textbf{ADC's für die Strommessung}
+    \item \textbf{ADCs für die Strommessung}
         \begin{itemize}
-            \item \textbf{Kanal-Wahl für die Strommessung:} Es kann bestimmt werden mit welchem Delta-Sigma Wandler (Intern oder Extern / Kanal) der Phasenstrom des Motors gemessen wird. Dabei werden nur Zwei Phasen gemessen, wobei die Dritte vom TMC4671 berechnet werden kann.
+            \item \textbf{Kanal-Wahl für die Strommessung:} Es kann bestimmt werden, mit welchem Delta-Sigma-Wandler (intern oder extern / Kanal) der Phasenstrom des Motors gemessen wird. Dabei werden nur zwei Phasen gemessen, wobei die dritte vom TMC4671 berechnet werden kann.
             \item \textbf{Offset und Scaling} muss pro ADC eingestellt werden, da sonst das Drehmoment nicht richtig geregelt werden kann.
         \end{itemize}
-    \item Beim \textbf{Digital Hall-Sensor} muss die Polarität der Sensor-Phasen angegeben werden wie auch Filteroptionen, um Störungen filtern zu können.
-        Es muss weiters angegeben werden, dass der Hall-Sensor zur Bestimmung des Elektronischen Rotationswinkels genutzt wird, wie auch das er zum Zählen der Mechanischen Umdrehungen genutzt wird.
+    \item Beim \textbf{Digital Hall-Sensor} muss die Polarität der Sensor-Phasen angegeben werden, wie auch Filteroptionen, um Störungen filtern zu können.
+        Es muss weiters angegeben werden, dass der Hall-Sensor zur Bestimmung des elektrischen Rotationswinkels genutzt wird, wie auch, dass er zum Zählen der mechanischen Umdrehungen genutzt wird.
         \newpage
 
     \item \textbf{Konfiguration des Regelkreises:}
         \begin{itemize} 
-            \item \textbf{Motion Mode} bestimmt ob die Geschwindigkeit oder Drehmoment als Sollwert angegeben wird. Der TMC4671 stellt weiter Motion Modes zur Verfügung, die in diesem Projekt nicht genutzt wurden.
-            \item \textbf{P- und I- Anteile der PI-Regler} müssen nach jedem Start oder Reset neu gesetzt werden. Dabei gibt es für jeden Regler (Drehmoment, Geschwindigkeit und Position) jeweils ein 32Bit Register. Dieses ist unterteilt in 16Bit für P-Anteil und 16Bit für den I-Anteil. 
-            \item \textbf{Maximal und Minimalwert pro Regler:} Für jeden Regler kann der Ausgangswert limitiert werden.
-            \item Der \textbf{Sollwert} gibt an welchen Wert der Regler versucht zu erreichen. Dies kann jeweils nur für den Regler gemacht werden, der durch den Motion Mode aktiviert ist. Jeder Andere Regler bekommt vom Nächst höheren Regler in der Kaskade seinen Sollwert, bzw wird abgeschalten (Position $\rightarrow$ Geschwindigkeit $\rightarrow$ Drehmoment).
+            \item \textbf{Motion Mode} bestimmt, ob die Geschwindigkeit oder das Drehmoment als Sollwert angegeben wird. Der TMC4671 stellt weitere Motion Modes zur Verfügung, die in diesem Projekt nicht genutzt wurden.
+            \item \textbf{P- und I- Anteile der PI-Regler} müssen nach jedem Start oder Reset neu gesetzt werden. Dabei gibt es für jeden Regler (Drehmoment, Geschwindigkeit und Position) jeweils ein 32-Bit-Register. Dieses ist unterteilt in 16~Bit für den P-Anteil und 16~Bit für den I-Anteil. 
+            \item \textbf{Maximal- und Minimalwert pro Regler:} Für jeden Regler kann der Ausgangswert limitiert werden.
+            \item Der \textbf{Sollwert} gibt an, welchen Wert der Regler zu erreichen versucht. Dies kann jeweils nur für den Regler gemacht werden, der durch den Motion Mode aktiviert ist. Jeder andere Regler bekommt vom nächsthöheren Regler in der Kaskade seinen Sollwert bzw. wird abgeschaltet (Position $\rightarrow$ Geschwindigkeit $\rightarrow$ Drehmoment).
         \end{itemize}
 \end{itemize}
 
 \subsection{Betrieb} 
-Im betrieb muss nur die Geschwindigkeit pro Motor angepasst werden. Alles andere Reglert der TMC4671. Dadurch ist die Updatefrequenz rein von der Updatefrequenz des Fahrsystems abhängig, der Chip selber die FOC Regelung übernimmt. Weiters kann auch Ist-Werte für Geschwindigkeit und Drehmoment gelesen werden. Unter anderem könnte über einen der weiteren analogen Eingänge Sensoren wie Sensoren (Temperatursensor für Driver oder Motor) ausgelesen werden. 
-Da die Position (ganze Umdrehungen) nur in einer 16Bit-Variable gespeichert werden (siehe Abschnitt~\ref{sec:theroy_betrieb}), passiert ein Überlauf bei hoher Drehzahl verhältnismäßig schnell. Deshalb wird in Software die Positionen in einer 64 Bit-Variable gespeichert. Die Position wird Periodisch Ausgelesen und die Veränderung der Position wird Summiert. Dabei wird aber das ganze Delta des 32Bit-Registers berechnet und summiert, dadurch besteht die 64Bit-Variable aus 48Bit aus ganzen Umdrehungen und 16Bit, für die Auflösung eine (Teil-)Umdrehung.\\ 
+Im Betrieb muss nur die Geschwindigkeit pro Motor angepasst werden. Alles andere regelt der TMC4671. Dadurch ist die Updatefrequenz rein von der Updatefrequenz des Fahrsystems abhängig, da der Chip selbst die FOC-Regelung übernimmt. Weiters können auch Ist-Werte für Geschwindigkeit und Drehmoment gelesen werden. Unter anderem könnten über einen der weiteren analogen Eingänge Sensoren (z.\,B. ein Temperatursensor für Driver oder Motor) ausgelesen werden. 
+Da die Position (ganze Umdrehungen) nur in einer 16-Bit-Variable gespeichert wird (siehe Abschnitt~\ref{sec:theroy_betrieb}), passiert ein Überlauf bei hoher Drehzahl verhältnismäßig schnell. Deshalb wird die Position in Software in einer 64-Bit-Variable gespeichert. Die Position wird periodisch ausgelesen und die Veränderung der Position wird summiert. Dabei wird aber das ganze Delta des 32-Bit-Registers berechnet und summiert, dadurch besteht die 64-Bit-Variable aus 48~Bit für ganze Umdrehungen und 16~Bit für die Auflösung einer (Teil-)Umdrehung.\\ 
 
 \noindent
-\textbf{Unterschied zwischen 16Bit und 64Bit Variablen zum Positionsspeichern}\\
-In der Folgende Rechnung gezeigt das bei 6000 rpm das Interne Register des TMC4671 nach 5.5min überlaufen würde. Diese wird zum Problem wenn die Fahrstrecke mitgetracked werden soll. Dabei würde die gefahrene Strecke wieder auf 0 Springen. Aus diesem Grund wurde sich für eine 64Bit-Variable entschieden, da quasi nie überläuft.\\
+\textbf{Unterschied zwischen 16-Bit- und 64-Bit-Variablen zum Positionsspeichern}\\
+In der folgenden Rechnung wird gezeigt, dass bei 6000~rpm das interne Register des TMC4671 nach 5,5~min überlaufen würde. Dies wird zum Problem, wenn die Fahrstrecke mitgetrackt werden soll. Dabei würde die gefahrene Strecke wieder auf 0 springen. Aus diesem Grund wurde sich für eine 64-Bit-Variable entschieden, da diese quasi nie überläuft.\\
 
 Annahme:
 \[

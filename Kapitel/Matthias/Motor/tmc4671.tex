@@ -16,15 +16,15 @@ der Chip im selben Datagramm.
 Der TMC4671 setzt die Kaskade aus Abschnitt \ref{sec:foc_regler} in Hardware um. Jeder Regler
 hat ein Soll-Register (Target), ein Ist-Register (Actual), ein Limit sowie P-
 und I-Anteil. Welche Stufe aktiv ist, wird mit dem Motion-Mode eingestellt
-(z.\,B. Torque, Velocity, Position, oder Stopped). Woher Winkel, Geschwindigkeit
+(z.\,B. Torque, Velocity, Position oder Stopped). Woher Winkel, Geschwindigkeit
 und Position kommen, wird getrennt gewählt (\texttt{PHI\_E\_SELECTION},
 \texttt{VELOCITY\_SELECTION}, \texttt{POSITION\_SELECTION}). 
 
   \subsection{Betrieb} \label{sec:theroy_betrieb}
 Im Betrieb werden Soll-Drehmoment bzw. Soll-Geschwindigkeit in das Target-Register
-geschrieben. Gelesen werden kann der Ist-Strom $I_Q$, die Ist-Geschwindigkeit
+geschrieben. Gelesen werden können der Ist-Strom $I_Q$, die Ist-Geschwindigkeit
 in rpm, die Position und die Versorgungsspannung. Die Position ist ein
-32-Bit-Wert, dabei unteren 16 Bit einer Mechanischen Umdrehung und die Oberen 16Bit pro Bit einer Mechanischen Umdrehung. \\
+32-Bit-Wert, dabei lösen die unteren 16~Bit eine mechanische Umdrehung auf und bei den oberen 16~Bit entspricht jedes Bit einer ganzen mechanischen Umdrehung. \\
 Der TMC4671 hat außerdem einen STATUS-Ausgang. Mit einem Maskenregister
 wird gewählt, welche internen Zustände (z.\,B. ein erreichtes Limit) ihn
 auslösen \cite{adi_tmc4671}. 

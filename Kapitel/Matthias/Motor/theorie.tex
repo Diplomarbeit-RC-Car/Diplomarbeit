@@ -1,9 +1,9 @@
 \section{Field Oriented Control (FOC)}
-Field Oriented Control (FOC) ist die Energieeffizienteste Methode einen elektronischen Motor anzusteuern. Mit FOC ist dafür genutzt den gebrauchten Strom für ein bestimmtes Drehmoment zu berechnen und regeln. Dafür muss der Strom in den Motorphasen und die Position des Rotors gemessen werden \cite[Sec.~3]{adi_tmc4671_productpage}.
+Field Oriented Control (FOC) ist die energieeffizienteste Methode, einen elektrischen Motor anzusteuern. FOC wird dafür genutzt, den benötigten Strom für ein bestimmtes Drehmoment zu berechnen und zu regeln. Dafür muss der Strom in den Motorphasen und die Position des Rotors gemessen werden \cite[Sec.~3]{adi_tmc4671_productpage}.
 
 \subsection{Prinzip der feldorientierten Regelung}
-Das Ziel der Regelung ist es die gesamte benötigte Energie in Drehmoment umzuwandeln. Die Kraft des Motors ist direkt Abhängig von dem Strom der durch die Phasen fließt. Der Strom kann als Stromvektor dargestellt werden. Der Strom $I_Q$ ist der Teil der in Drehmoment umgesetzt wird. Die Zweite Komponente des Stromvektors ist $I_D$ (Flux). Diese Steht im Rechten Winkel auf $I_Q$, Dieser Strom Zieht den Rotor in radiale Richtung. Man strebt an den Strom $I_D$ auf Null zu regeln um nur Drehmoment zu erzeugen.
-Genau dieses Prinzip macht FOC aus, da $I_D$ für reine Verluste während der Rotation sorgt \cite[Sec.~3.4]{adi_tmc4671_productpage}
+Das Ziel der Regelung ist es, die gesamte benötigte Energie in Drehmoment umzuwandeln. Die Kraft des Motors ist direkt abhängig von dem Strom, der durch die Phasen fließt. Der Strom kann als Stromvektor dargestellt werden. Der Strom $I_Q$ ist der Teil, der in Drehmoment umgesetzt wird. Die zweite Komponente des Stromvektors ist $I_D$ (Flux). Diese steht im rechten Winkel auf $I_Q$. Dieser Strom zieht den Rotor in radiale Richtung. Man strebt an, den Strom $I_D$ auf null zu regeln, um nur Drehmoment zu erzeugen.
+Genau dieses Prinzip macht FOC aus, da $I_D$ für reine Verluste während der Rotation sorgt \cite[Sec.~3.4]{adi_tmc4671_productpage}.
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.6\textwidth]{Bilder-Grafiken/Matthias/Motor/FOC/IQ-ID-darstellung.png}
@@ -17,7 +17,7 @@ Die Regelung besteht aus mehreren ineinander geschachtelten Regelkreisen
 ist der schnellste, da er mit der PWM-Frequenz arbeitet. Darüber liegt der
 Geschwindigkeitsregler, der den Soll-Strom $I_Q$ vorgibt. Ganz außen liegt der
 Positionsregler, der die Soll-Geschwindigkeit vorgibt \cite[Sec.~4.7.3]{adi_tmc4671}.
-Je nach Anwendung wird nur ein Teil der Kaskade genutzt. Es kann also nur Drehmoment geregelt werden oder Geschwindigkeit oder Position. In diesem Projekt wird die Geschwindigkeit geregelt (Geschwindigkeit der Räder).\\
+Je nach Anwendung wird nur ein Teil der Kaskade genutzt. Es kann also nur Drehmoment, Geschwindigkeit oder Position geregelt werden. In diesem Projekt wird die Geschwindigkeit geregelt (Geschwindigkeit der Räder).\\
 Die Regler sind PI-Regler. Der P-Anteil reagiert direkt auf die Regelabweichung,
 der I-Anteil summiert sie auf und gleicht dadurch bleibende Abweichungen aus.
 Die Ausgänge der Regler sind begrenzt, damit z.\,B. der Motorstrom nie über
@@ -28,20 +28,20 @@ einen eingestellten Maximalwert steigt.
     \caption{Regelstruktur für FOC (BLDC-Motor) \cite[Sec.~4.1]{adi_tmc4671}}
     \label{fig:FOC-Regelkreis}
 \end{figure}
-\subsubsection{Park- und Clark-Transformation}
-Die Park-Transformation und die Clark-Transformation werden dafür genutzt die abstrakten Regelgrößen in drei phasigen Spannungen um zu rechen, mit der die Endstufe angesteuert werden kann \cite{FOC_Microchip}\cite{FOC_MathWorks}. Die Transformationen sind mathematische Formeln, die zur Umrechnung zwischen verschiedenen Darstellungsarten des selben Signals dienen. Egal welche Art von Sollwert vorgegeben wird (Position, Geschwindigkeit oder Drehmoment), die Regelung gibt immer $U_Q$ und $U_D$ vor (siehe Abbildung \ref{fig:FOC-Regelkreis}). Dieses $U_Q$ und $U_D$ wird dann mithilfe der inversen Park-Transformation und inversen Clark-Transformation in $U_U$, $U_V$ und $U_W$ umgerechnet.\\
-Mithilfe der Clark-Transformation und Park-Transformation und der Messung von dem Realen Strom und der Position des Rotors, kann das Reale $I_Q$ und $I_D$ errechnet werden. Diese Information, wie auch die gemessene Geschwindigkeit und Position wird als Ist-Wert an die Regler rückgekoppelt.
+\subsubsection{Park- und Clarke-Transformation}
+Die Park-Transformation und die Clarke-Transformation werden dafür genutzt, die abstrakten Regelgrößen in dreiphasige Spannungen umzurechnen, mit denen die Endstufe angesteuert werden kann \cite{FOC_Microchip}\cite{FOC_MathWorks}. Die Transformationen sind mathematische Formeln, die zur Umrechnung zwischen verschiedenen Darstellungsarten desselben Signals dienen. Egal welche Art von Sollwert vorgegeben wird (Position, Geschwindigkeit oder Drehmoment), die Regelung gibt immer $U_Q$ und $U_D$ vor (siehe Abbildung \ref{fig:FOC-Regelkreis}). Dieses $U_Q$ und $U_D$ wird dann mithilfe der inversen Park-Transformation und inversen Clarke-Transformation in $U_U$, $U_V$ und $U_W$ umgerechnet.\\
+Mithilfe der Clarke-Transformation und Park-Transformation und der Messung des realen Stroms und der Position des Rotors können das reale $I_Q$ und $I_D$ errechnet werden. Diese Information wird, wie auch die gemessene Geschwindigkeit und Position, als Ist-Wert an die Regler rückgekoppelt.
 
 \subsection{Rotorlage aus Hall-Sensoren}
-Für FOC muss der Winkel des Rotors bekannt sein. Dafür kann ein Encoder oder
-wie hier digitale Hall-Sensoren genutzt werden. Drei Hall-Sensoren liefern pro
+Für FOC muss der Winkel des Rotors bekannt sein. Dafür können ein Encoder oder,
+wie hier, digitale Hall-Sensoren genutzt werden. Drei Hall-Sensoren liefern pro
 elektrischer Umdrehung sechs verschiedene Zustände. Der Winkel ist dadurch nur
-in 60°-Schritten bekannt \cite[Sec.~4.6.4]{adi_tmc4671}. Aus der Zeit zwischen
-den Flanken kann die Geschwindigkeit berechnet werden. Bei niedriger Drehzahl
+in 60°-Schritten bekannt \cite[Sec.~4.6.4]{adi_tmc4671}. Aus der Zeit, die bei der
+Bewegung zwischen den Flanken verstreicht, kann die Geschwindigkeit berechnet werden. Bei niedriger Drehzahl
 ist sie dadurch ungenau. Die Position ergibt sich, indem die Winkeländerungen
 aufsummiert werden.\\
 Der TMC4671 kann zwischen den Hall-Flanken den Winkel interpolieren. Das
 reduziert die Drehmomentwelligkeit, ist aber für Positionsregelung nicht
 geeignet, weil die gemessene Position dabei springen kann
-\cite[Sec.~4.6.5]{adi_tmc4671}. Da Position ausgelesen wird, ist die
+\cite[Sec.~4.6.5]{adi_tmc4671}. Da die Position ausgelesen wird, ist die
 Interpolation im Projekt ausgeschaltet.
