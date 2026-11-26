@@ -1,0 +1,30 @@
+\newpage
+\section{Der TMC4671 Motion Controller}
+Der TMC4671 \cite{adi_tmc4671} ist ein Motion-Controller-IC, der die komplette
+FOC-Regelung in Hardware ausführt. 
+Der STM32 muss ihn nur konfigurieren, Sollwerte vorgeben und Istwerte lesen.
+Dadurch ist die Regelung unabhängig von der Rechenlast und dem Timing der
+MCU-Software.
+
+\subsection{Kommunikation}
+Die Kommunikation läuft über SPI (Mode 3). Jedes Datagramm ist 40~Bit lang. Es
+besteht aus einem Adressbyte, dessen erstes Bit Lesen oder Schreiben
+auswählt, und 32~Bit Daten \cite[Sec.~4.2]{adi_tmc4671}. Beim Lesen antwortet
+der Chip im selben Datagramm.
+
+\subsection{Reglerstruktur im TMC4671}
+Der TMC4671 setzt die Kaskade aus Abschnitt \ref{sec:foc_regler} in Hardware um. Jeder Regler
+hat ein Soll-Register (Target), ein Ist-Register (Actual), ein Limit sowie P-
+und I-Anteil. Welche Stufe aktiv ist, wird mit dem Motion-Mode eingestellt
+(z.\,B. Torque, Velocity, Position, oder Stopped). Woher Winkel, Geschwindigkeit
+und Position kommen, wird getrennt gewählt (\texttt{PHI\_E\_SELECTION},
+\texttt{VELOCITY\_SELECTION}, \texttt{POSITION\_SELECTION}). 
+
+  \subsection{Betrieb} \label{sec:theroy_betrieb}
+Im Betrieb werden Soll-Drehmoment bzw. Soll-Geschwindigkeit in das Target-Register
+geschrieben. Gelesen werden kann der Ist-Strom $I_Q$, die Ist-Geschwindigkeit
+in rpm, die Position und die Versorgungsspannung. Die Position ist ein
+32-Bit-Wert, dabei unteren 16 Bit einer Mechanischen Umdrehung und die Oberen 16Bit pro Bit einer Mechanischen Umdrehung. \\
+Der TMC4671 hat außerdem einen STATUS-Ausgang. Mit einem Maskenregister
+wird gewählt, welche internen Zustände (z.\,B. ein erreichtes Limit) ihn
+auslösen \cite{adi_tmc4671}. 

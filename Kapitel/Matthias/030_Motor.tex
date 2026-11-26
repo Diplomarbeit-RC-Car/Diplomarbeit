@@ -1,0 +1,41 @@
+\chapter{Ansteuerung der BLDC Motor}
+\chapterauthor{Matthias Greil}
+
+% ------------------------------------------------------------------
+% Platzhalter für Bilder/Flussdiagramme, die noch erstellt werden müssen.
+% Aufruf: \bildplatzhalter{Höhe}{Dateiname.png (geplant)}{Beschreibung was drauf soll}{Caption}
+% Sobald das Bild existiert: Makro-Aufruf durch \includegraphics ersetzen.
+% ------------------------------------------------------------------
+\newcommand{\bildplatzhalter}[4]{%
+  \begin{figure}[H]
+    \centering
+    \fbox{\parbox[c][#1][c]{0.92\textwidth}{\centering
+      \textbf{PLATZHALTER -- #2}\\[4pt]\small #3}}
+    \caption{#4}
+  \end{figure}}
+  
+%theorie
+% - was ist foc
+% - reglekreise bzw umrechung, position trackign
+\input{Kapitel/Matthias/Motor/theorie.tex}
+
+% wie funkioniert der tmc
+%setup: was muss alles für unser setup konfigureir twerden
+%wie schaut der reglekreis aus (von datenblatt)
+%wie steuer ich im betrieb den tmc an und wie bekomme ich torque, velocity und positon
+\input{Kapitel/Matthias/Motor/tmc4671.tex}
+
+%tmcl-ide
+% - was ist es
+% - anschneiden: stm gibt sich als landungsbrücke aus, zum testen (abgeschaut
+%   von modFOC
+% - wizard
+% - calibration (PI regler + das es Biquad Filter gäbe zur filterung)
+\input{Kapitel/Matthias/Motor/tmcl_ide.tex}
+
+% ansteurung von tmc roh über stm
+% die tmc-api und rohe funktonenn
+% setup: was wird wie konfiguriert (wurde vom wizzard übernommen)
+% funktioniert in betrieb
+% leicht anschneiden was der status pin macht
+\input{Kapitel/Matthias/Motor/firmware.tex}

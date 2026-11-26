@@ -1,0 +1,39 @@
+\newpage
+\section{TMCL-IDE}
+\label{sec:tmcl_ide}
+Die TMCL-IDE\cite{tmcl_ide} ist eine PC-Software von Trinamic zum Einrichten und Testen der
+TMC-Evaluationboards. Sie spricht das Protokoll TMCL über USB mit der
+Landungsbrücke, die als Schnittstelle zwischen PC und TMC4671 dient. Sie bietet
+unter anderem einen Registerbrowser, einen Setup-Wizard, ein Tuning-Tool und
+einen Oszilloskop-ähnlichen Plot (RAMDebug). 
+
+\noindent
+\begin{minipage}[t]{0.55\linewidth}
+  \subsection{Emulation der Landungsbrücke}
+  Um auch mit SmartDrive X4 einfacher Motoren Testen zu können und die Regler tunen zu können. Dabei gibt sich der STM32 über USB als Landungsbrücke aus.
+  Die Idee und der Code stammen aus dem Projekt modFOC \cite{modFOC} und dem
+  TMC-EvalSystem \cite{tmc_evalsystem}von Analog Devices. Der STM32 meldet sich über USB (CDC) mit der
+  Kennung einer Landungsbrücke und beantwortet die TMCL-Befehle der IDE. Ein
+  TMCL-Befehl ist 9~Byte lang (Adresse, Befehl, Typ, Motor, 4~Byte Wert,
+  Checksumme). Die Antwort hat dasselbe Format. Der STM32 setzt die Befehle in
+  SPI-Zugriffe auf den TMC4671 um.
+
+  \subsection{Benutze Features der TMCL-IDE} \label{tmcl_ide_features}
+
+\subsubsection{Wizard}
+Der Wizard ist für die initiales Bring-Up von Motor mit dem TMC4671 gedacht. Dabei wird unter anderem, PWM-Setup, die Strommessung eingestellt und Hall-Sensoren konfiguriert.
+Die Konfiguration kann danach direkt in C-Code oder TMCL-Skript exportiert werden.
+  
+\subsubsection{Kalibrierung der Regelkreise}
+Die TMCL-IDE \cite{tmcl_ide} bietet auch eine Automatische kalibration für alle drei PI-Regler (Drehmoment, Geschwindigkeit, Position) des TMC4671. Dadurch muss man nicht manuell die Regelkreise tunen, was viel Komplexität und Aufwand spart.
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.4\linewidth}
+  \vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth]{Bilder-Grafiken/Matthias/Motor/TMCL-IDE/TMC-IDE-Side-Bar.png}
+  \captionof{figure}{Seitenleiste der TMCL-IDE}
+\end{minipage}
+
+
+

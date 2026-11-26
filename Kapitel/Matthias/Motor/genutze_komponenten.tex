@@ -1,0 +1,44 @@
+\section{Wahl der Motor Hardware}
+% KURZ halten (ca. 1 Seite). Thomas schreibt den Motor/Leistungsteil -> Abgleich nötig!
+%TODO: richtgig Ausformulieren sobald thomas weiß was er schreibt
+
+\subsection{Anforderung}
+% - 4 Räder, jedes einzeln angetrieben -> 4 Motorcontroller, jeweils Drehmoment-
+%   und Drehzahlregelung (Kinematik gibt Sollwerte vor, siehe Systemübersicht)
+% - Effizienz (Akkubetrieb) + gutes Drehmoment aus dem Stand -> FOC
+% - Kurze Entwicklungszeit im Rahmen der Diplomarbeit
+
+\subsection{Gewählte Komponenten}
+\begin{itemize}
+    \item \textbf{TMC4671 Motion Controller} \cite{adi_tmc4671}: FOC-Regler,
+        Positions-/Geschwindigkeits-/Drehmomentregelung, Park/Clarke-Transformation
+        und PWM-Erzeugung sind fertig in Hardware implementiert.
+        Der STM32 muss nur konfigurieren und Sollwerte über SPI schicken.
+    \item \textbf{BLDC-Motor mit digitalen Hall-Sensoren}: Hallsignale liefern
+        Rotorlage (60° Auflösung, interpoliert) -> Drehzahl und Position ohne Encoder.
+    \item \textbf{TMC4671-EVAL + TMC-UPS-10A/70V-EVAL}: Evaluation-Board mit
+        Leistungsstufe (bis 10 A / 70 V, 0,509 mA/LSB Strommessung).
+        Wird zum Entwickeln und Testen genutzt.
+    \item \textbf{STM32G474} (siehe Kapitel MCU-Wahl): SPI2 zum TMC4671,
+        Enable-Pin (MOT\_ENI), Status-Pin (MOT\_STATUS).
+\end{itemize}
+% TODO Tabelle: Motordaten (24 V, 3,9 A, Polpaarzahl 4, Nenndrehzahl)
+% !! Widerspruch im Code (ESC.c): Kommentar "1600 rpm", MOTOR_RATED_SPEED_RPM = 10000.
+%    CLAUDE.md sagt: getestet mit Drohnenmotor ohne Encoder (nur open loop).
+%    -> Klären, welcher Motor final beschrieben wird und Werte aus Datenblatt eintragen.
+
+\bildplatzhalter{5cm}{Blockschaltbild\_Motoransteuerung.png}
+  {Blockschaltbild: STM32G474 --SPI2--> TMC4671 --PWM--> Leistungsstufe (UPS-10A/70V) --> BLDC-Motor;
+   Rückleitung: Hall-Sensoren -> TMC4671, Phasenströme (Shunts) -> TMC4671;
+   dazu Enable (PD8), Status (PD9) und USB (TMCL-IDE).}
+  {Blockschaltbild der Motoransteuerung}
+
+\subsection{Alternativen}
+% - Software-FOC auf dem MCU (z.B. VEX Motor Controller / ST MCSDK \cite{st_MCSDK}):
+%   Stromregelung im 20-25 kHz Interrupt, ADC-Triggerung vom PWM-Timer, Park/Clarke,
+%   Sinus/Cordic (G474 hätte CORDIC), Rotorlage selbst auswerten.
+%   Vorteil: flexibel, günstig. Nachteil: großer Entwicklungs-/Debugaufwand,
+%   CPU-Last x 4 Motoren, Echtzeit-Anforderungen vs. Scheduler.
+% - Entscheidung: fertiger Motion-IC -> viel kürzere Entwicklungszeit,
+%   Regelkreise hardwarebasiert -> CPU des MCU bleibt frei für IMU/Fernsteuerung/Kinematik.
+% - Optional Tabelle: Software-FOC vs. TMC4671 (Entwicklungszeit, CPU-Last, Flexibilität, Kosten)
