@@ -1,0 +1,55 @@
+\section{Stand der Technik} \label{grundlagenStandDerTechnik}
+
+Für die Ansteuerung von BLDC-Motoren gibt es fertige Lösungen in drei
+Leistungsklassen. Der Vergleich mit ihnen begründet, warum für dieses Projekt
+eine eigene Endstufe entwickelt wurde.
+
+\subsection{Modellbau-Fahrtregler}
+
+Fahrtregler aus dem Modellbau (\textit{Electronic Speed Controller}, ESC) sind
+günstig, klein und für hohe Ströme ausgelegt. Sie arbeiten in der Regel
+sensorlos mit Blockkommutierung und erhalten ihren Sollwert als einfaches
+Pulssignal. Rückmeldungen über Strom, Drehzahl oder Temperatur gibt es meist
+nicht. Für ein Fahrzeug, das aus dem Stand anfahren und das Drehmoment jedes Rades geregelt werden soll, reicht das nicht (Abschnitt~\ref{grundlagenKommutierung}).
+
+\subsection{Software-FOC auf einem Mikrocontroller}
+
+Offene Projekte wie der VESC \cite{vedderb_github} oder der ODrive
+\cite{odrive_github} rechnen die feldorientierte Regelung in Software auf einem
+STM32-Mikrocontroller. Die Hersteller der Mikrocontroller bieten dafür eigene
+Bibliotheken an \cite{st_MCSDK}. Diese Lösungen sind leistungsfähig und gut
+dokumentiert. Sie verlangen aber einen Mikrocontroller je Motor oder einen sehr
+schnellen Mikrocontroller für mehrere Motoren, auf dem die Echtzeitregelung dann neben allen anderen Aufgaben ausgeführt werden muss.
+
+\subsection{FOC-Regler in Hardware}
+
+Bausteine wie der \textit{TMC4671} \cite{adi_tmc4671} führen die gesamte
+feldorientierte Regelung in Hardware aus. Der übergeordnete Mikrocontroller
+gibt nur Sollwerte vor und liest Messwerte. Die Regelung läuft mit fester
+Taktrate, unabhängig von der Software.
+
+\subsection{Gegenüberstellung}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        & \textbf{Modellbau-ESC} & \textbf{Software-FOC} & \textbf{FOC in Hardware} \\
+        \hline
+        Anfahren aus dem Stand       & schlecht & gut   & gut \\
+        Rückmeldung (Strom, Lage)    & keine    & ja    & ja \\
+        Echtzeitlast für den Haupt-MCU & keine  & hoch  & keine \\
+        Bauteilkosten                & gering   & mittel & mittel \\
+        Entwicklungsaufwand Firmware & gering   & hoch  & mittel \\
+        \hline
+    \end{tabular}
+    \caption{Vergleich fertiger Lösungsansätze}
+    \label{tab:standDerTechnik}
+\end{table}
+
+Wie Tabelle~\ref{tab:standDerTechnik} zeigt, verbindet ein FOC-Regler in
+Hardware die Rückmeldefähigkeit der Software-Lösungen mit der geringen
+Echtzeitlast eines einfachen Fahrtreglers. Der Mikrocontroller der
+Steuerplatine bleibt damit frei für Fernsteuerung, Sensorik und Fahrdynamik.
+Die genaue Begründung dieser Entscheidung steht in
+Abschnitt~\ref{endstufeKonzept}.

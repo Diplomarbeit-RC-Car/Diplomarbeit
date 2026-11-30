@@ -1,0 +1,70 @@
+\section{Aufbau des Antriebssystems} \label{systemaufbau}
+
+Der Antrieb von Smart Drive X4 besteht aus vier unabhängig angetriebenen Rädern.
+Jedes Rad hat einen eigenen bürstenlosen Gleichstrommotor (BLDC), eine eigene
+Endstufe und eine eigene Regelung. Es gibt keine mechanische Kopplung zwischen
+den Rädern und kein Differential. Lenkung, Traktionsverteilung und
+Bremsverhalten entstehen damit ausschließlich daraus, wie die vier Motoren
+gegeneinander angesteuert werden.\\
+Diese Entscheidung bestimmt den gesamten Hardwareaufbau. Vier Motoren bedeuten
+vier vollständige Leistungsstufen mit je sechs Leistungstransistoren, drei
+Stromsensoren und einem eigenen Regler. Eine einzelne Platine, die alles
+enthält, wäre groß, schwer zu kühlen und im Fehlerfall vollständig unbrauchbar.
+Der Antrieb besteht deshalb aus fünf bestückten Platinen: einer Steuerplatine
+und vier Endstufen. Dazu kommt eine passive Verbindungsplatine, die die fünf
+aufnimmt und untereinander verdrahtet. Entworfen wurden dafür nur drei
+Leiterplatten, weil die vier Endstufen baugleich sind.
+
+% TODO: Blockschaltbild des Gesamtsystems zeichnen (drawio, wie Matthias es fuer
+% die CRSF-Kapitel gemacht hat), als PNG exportieren nach
+% Bilder-Grafiken/Thomas/Antriebskonzept/Systemuebersicht.png und die folgenden
+% Zeilen einkommentieren. Inhalt: Akku -> Steuerplatine -> Verbindungsplatine
+% -> 4x Endstufe -> Motor, Signalrichtungen als Pfeile.
+% \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=\textwidth]{Bilder-Grafiken/Thomas/Antriebskonzept/Systemuebersicht.png}
+%     \caption{Aufbau des Antriebssystems von Smart Drive X4}
+% \end{figure}
+
+\subsection{Die drei Entwürfe}
+
+\begin{itemize}
+    \item \textbf{Steuerplatine (Board 1)} trägt den Mikrocontroller
+        \textit{STM32G474VET6} \cite{stm32g474}, die gesamte
+        Spannungsversorgung des Fahrzeugs, die Servoversorgung, die Sensorik und
+        alle Schnittstellen nach außen. Sie ist einmal vorhanden und enthält
+        keinen Leistungspfad zum Motor.
+    \item \textbf{Endstufe (Board 2)} ist eine Platine je Motor, also vier
+        Exemplare aus einem Entwurf. Sie enthält den Kommutierungscontroller,
+        den Gate-Treiber, die Dreiphasen-Brücke, die Strommessung und den
+        Anschluss für Motor und Hall-Sensoren. Alle vier Exemplare sind
+        identisch bestückt und unterscheiden sich allein durch den Steckplatz,
+        in dem sie sitzen.
+    \item \textbf{Verbindungsplatine (Board 3)} ist eine passive Rückwand, in
+        die Steuerplatine und Endstufen gesteckt werden. Sie verteilt den
+        Motorbus auf die Steckplätze und legt dabei fest, welcher Endstufe welche Motornummer zugeordnet ist. Sie wird in Kapitel \ref{verbindungsplatine}
+        beschrieben.
+\end{itemize}
+
+\subsection{Begründung der Aufteilung}
+
+Die Aufteilung in drei Entwürfe hat drei Gründe. Erstens trennt sie die
+empfindliche Mixed-Signal-Baugruppe von der Leistungselektronik: Auf der
+Steuerplatine arbeiten Sensoren mit Auflösungen im Millivoltbereich, auf der
+Endstufe werden Ströme von mehreren zehn Ampere in weniger als hundert
+Nanosekunden geschaltet. Zweitens ist eine viermal verwendete Platine
+wirtschaftlicher und einfacher zu prüfen als vier Varianten, die Leiterplatte
+wird einmal entworfen, viermal gefertigt und viermal gleich bestückt. Drittens
+lässt sich eine defekte Endstufe tauschen, ohne das ganze Fahrzeug zu
+zerlegen.\\
+Die Verbindung zwischen Steuerplatine und Endstufen ist ein gemeinsamer SPI-Bus,
+der über die Rückwand läuft. Dieser Motorbus wird in Kapitel \ref{motorbus}
+beschrieben. Darüber liest der Mikrocontroller Messwerte aus und gibt Sollwerte
+vor. Die eigentliche Regelung läuft nicht auf dem Mikrocontroller, sondern auf
+jeder Endstufe für sich. Der Grund dafür steht in Kapitel
+\ref{endstufeKonzept}.\\
+Der Leistungspfad ist bewusst nicht Teil dieser Steckverbindung. Akku und Motor
+werden an jeder Endstufe direkt angeschlossen, über den Steckverbinder laufen
+nur Signale und die Logikversorgung. Ein 2,54\,mm-Stiftkontakt ist für Ströme in
+dieser Größenordnung nicht zugelassen, und jede zusätzliche Steckverbindung im
+Leistungspfad ist ein Übergangswiderstand, der sich bei 30\,A messbar erwärmt.

@@ -1,0 +1,62 @@
+\section{Kommutierungsverfahren} \label{grundlagenKommutierung}
+
+Unter Kommutierung versteht man die Regel, nach der die drei Motorphasen
+abhängig von der Rotorlage bestromt werden. Für BLDC-Motoren sind drei
+Verfahren verbreitet, die sich in Aufwand und Laufruhe deutlich unterscheiden.
+
+\subsection{Blockkommutierung}
+
+Bei der Blockkommutierung, auch sechsstufige oder trapezförmige Kommutierung
+genannt, sind immer genau zwei Phasen bestromt, die dritte ist offen
+\cite{microchip_an885}. Je elektrischer Umdrehung gibt es sechs
+Schaltzustände, die direkt aus den drei Hall-Signalen abgelesen werden. Das
+Verfahren ist einfach und braucht keine Strommessung je Phase. Weil der Strom
+aber sprunghaft von einer Phase zur nächsten wechselt, schwankt das Drehmoment
+bei jedem Schritt. Bei niedriger Drehzahl ist das als Ruckeln spürbar.
+
+\subsection{Sinuskommutierung}
+
+Bei der Sinuskommutierung werden alle drei Phasen gleichzeitig mit
+sinusförmigen, um 120\,° versetzten Spannungen gespeist. Das Drehmoment wird
+dadurch deutlich gleichmäßiger. Die Rotorlage muss dafür feiner bekannt sein
+als in sechs Stufen, sie wird zwischen den Hall-Flanken interpoliert. Das
+Verfahren gibt aber nur Spannungen vor und regelt den Strom nicht. Unter Last
+und bei höherer Drehzahl verschiebt sich die Phasenlage des Stroms gegenüber
+der Spannung, und ein Teil des Stroms trägt nicht mehr zum Drehmoment bei.
+
+\subsection{Feldorientierte Regelung}
+
+% TODO: \ref auf den FOC-Abschnitt von Matthias setzen, sobald dessen Label existiert.
+Die feldorientierte Regelung, die im Kapitel von Matthias Greil ausführlich
+beschrieben ist, misst die
+Phasenströme und regelt ihre drehmomentbildende Komponente direkt
+\cite{ti_bpra073_foc}. Sie hat den größten Aufwand: drei Strommesspfade, eine
+schnelle Rechnung in jedem PWM-Takt und eine genaue Rotorlage. Dafür liefert sie
+das gleichmäßigste Drehmoment und den besten Wirkungsgrad, gerade bei niedriger
+Drehzahl und unter Last.
+
+\subsection{Bewertung}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        & \textbf{Block} & \textbf{Sinus} & \textbf{FOC} \\
+        \hline
+        Drehmomentwelligkeit       & hoch    & gering & sehr gering \\
+        Anfahren unter Last        & ruckelig & gut   & sehr gut \\
+        Strommessung je Phase      & nein    & nein   & ja \\
+        Rechenaufwand              & gering  & mittel & hoch \\
+        Drehmoment direkt regelbar & nein    & nein   & ja \\
+        \hline
+    \end{tabular}
+    \caption{Vergleich der Kommutierungsverfahren}
+    \label{tab:kommutierung}
+\end{table}
+
+Tabelle~\ref{tab:kommutierung} fasst den Vergleich zusammen. Für ein
+Fahrzeug, das aus dem Stand anfahren und an jedem Rad ein vorgegebenes
+Drehmoment einstellen soll, ist die feldorientierte Regelung das einzige
+Verfahren, das beide Anforderungen erfüllt
+(Abschnitt~\ref{anforderungen}). Ihr Rechenaufwand fällt nicht ins Gewicht, weil die Regelung von einem eigenen Baustein je Motor ausgeführt wird
+(Abschnitt~\ref{endstufeTMC}).

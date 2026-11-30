@@ -1,0 +1,107 @@
+\section{Motor und abgeleitete Kennwerte} \label{motorwahl}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.45\textwidth]{Bilder-Grafiken/Thomas/Antriebskonzept/flipsky5055_foto.png}
+    \caption{\textit{Flipsky 5055 200KV} mit Hall-Sensoren, Bildquelle: \cite{flipsky_5055}}
+    \label{fig:motorfoto}
+\end{figure}
+
+Als Antrieb wird je Rad ein \textit{Flipsky 5055 200KV} \cite{flipsky_5055} in
+der Ausführung mit Hall-Sensoren eingesetzt (Abbildung~\ref{fig:motorfoto}). Die für den Entwurf der Endstufe
+maßgeblichen Daten sind in Tabelle~\ref{tab:motorkennwerte} zusammengefasst.
+
+% TODO: Begruendung der Motorwahl ergaenzen, sobald die fahrdynamischen Eckdaten
+% feststehen: geforderte Drehzahl aus v_max und Raddurchmesser, geforderter
+% Strom aus dem Raddrehmoment und der Drehmomentkonstante.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|r|}
+        \hline
+        \textbf{Kennwert} & \textbf{Wert} \\
+        \hline
+        Drehzahlkonstante & 200\,min$^{-1}$/V \\
+        Spannungsbereich & 6S bis 12S \\
+        Nennleistung & 700\,W \\
+        Maximalleistung & 1500\,W \\
+        Nennstrom & 19\,A \\
+        Maximaler Strom & 31\,A \\
+        Nenndrehmoment & 0,85\,N\,m \\
+        Aufbau & 12 Nuten / 14 Pole (7 Polpaare) \\
+        Rückmeldung & 3 Hall-Sensoren, 1 Temperaturfühler \\
+        Anschluss Sensorik & JST-ZH, 6-polig, 1,5\,mm \\
+        \hline
+    \end{tabular}
+    \caption{Kennwerte des \textit{Flipsky 5055 200KV} \cite{flipsky_5055}}
+    \label{tab:motorkennwerte}
+\end{table}
+
+% TODO: Die Tabelle gegen die Spezifikationstabelle auf der Herstellerseite
+% gegenpruefen und Abweichungen korrigieren. Nicht uebernommen, weil nirgends
+% angegeben: Innenwiderstand, Masse, Wellendurchmesser, Lochbild,
+% Maximaltemperatur. Diese Werte am gelieferten Motor nachmessen.
+
+\subsection{Kennlinie}
+
+Der Hersteller stellt für den Motor ein Kennlinienblatt zur Verfügung
+\cite{flipsky_5055_kennlinie}. Es zeigt Drehzahl $n$, Strom $I$,
+Abgabeleistung $P$ und Wirkungsgrad $\eta$ über dem Drehmoment $T$, gemessen
+bei 36\,V (Abbildung~\ref{fig:motorkennlinie}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{Bilder-Grafiken/Thomas/Antriebskonzept/flipsky5055_kennlinie.png}
+    \caption{Kennlinie des \textit{Flipsky 5055 200KV} bei 36\,V \cite{flipsky_5055_kennlinie}}
+    \label{fig:motorkennlinie}
+\end{figure}
+
+Aus dem Blatt lassen sich drei Eigenschaften ablesen, die für die Endstufe
+wichtig sind:
+
+\begin{itemize}
+    \item \textbf{Der Strom steigt linear mit dem Drehmoment.} Die
+        Drehmomentkonstante beträgt $k_T = 45{,}9$\,mN\,m/A. Wer den Strom
+        regelt, regelt damit unmittelbar das Drehmoment. Beim Maximalstrom von
+        31\,A sind das rund 1,4\,N\,m.
+    \item \textbf{Die Drehzahl fällt linear mit dem Drehmoment.} Im Leerlauf
+        dreht der Motor bei 36\,V mit 7500\,min$^{-1}$ und nimmt dabei nur
+        0,8\,A auf. Bei voller Akkuspannung von 50,4\,V liegt die
+        Leerlaufdrehzahl entsprechend höher.
+    \item \textbf{Der Wirkungsgrad ist nur im unteren Lastbereich hoch.} Das
+        Maximum von 87,6\,\% liegt bei 11,7\,A und 0,5\,N\,m. Die größte
+        Abgabeleistung von 1635\,W erreicht der Motor erst bei 91,6\,A, dann
+        aber mit nur 49,6\,\% Wirkungsgrad. Dieser Punkt liegt weit über dem
+        zulässigen Maximalstrom und ist für den Dauerbetrieb nicht nutzbar.
+\end{itemize}
+
+Der angegebene Phasenwiderstand (\textit{phase resistance}) von
+0,103\,$\Omega$ ist zugleich der Ausgangswert für die Einstellung des Stromreglers in der Endstufe.
+
+\subsection{Folgen für die Hardware}
+
+Für die Hardware folgen aus diesen Kennwerten drei Dinge:
+
+\begin{itemize}
+    \item Die \textbf{Drehzahlkonstante} legt zusammen mit der Akkuspannung die
+        Leerlaufdrehzahl fest. Bei 200\,min$^{-1}$/V und 50,4\,V sind das rund
+        10\,000\,min$^{-1}$, aus denen über die Raduntersetzung die
+        Fahrgeschwindigkeit folgt.
+    \item Der \textbf{Spannungsbereich} des Motors endet bei 12S. Der gewählte
+        Akku nutzt diesen Bereich damit vollständig aus. Eine Erhöhung der
+        Akkuspannung ist ohne Motortausch nicht möglich.
+    \item Der \textbf{Maximalstrom} von 31\,A bestimmt die Auslegung von
+        Leistungstransistoren, Sicherung, Shunts und Kupferquerschnitten. Er ist
+        der Wert, auf den das Layout gerechnet wird, nicht der Nennstrom.
+\end{itemize}
+
+\subsection{Belegung des Sensorsteckers}
+
+Der Hersteller veröffentlicht die Pinbelegung des sechspoligen Sensorsteckers
+nicht. Bevor die Sensorleitung konfektioniert wird, muss die Belegung deshalb
+am gelieferten Motor durchgemessen werden. Die im Schaltplan eingetragene Reihenfolge ist am
+Symbol ausdrücklich als Annahme gekennzeichnet, damit sie nicht ungeprüft
+übernommen wird.\\
+Der Grund für diese Vorsicht: Eine Verwechslung von Versorgung und Masse
+zerstört die Hall-Sensoren sofort, und die rückstellende Sicherung in der
+Sensorversorgung schützt nur gegen Kurzschluss, nicht gegen Verpolung.

@@ -1,0 +1,95 @@
+\section{Festgelegte Auslegungsgrenzen} \label{auslegungsgrenzen}
+
+Alle Bauteile im Leistungspfad sind gegen einen gemeinsamen Satz von
+Auslegungswerten dimensioniert, und zwar auf allen Platinen gleich. Diese Werte
+liegen durchgehend über den Betriebswerten von Motor und Akku und sind in
+Tabelle~\ref{tab:auslegungsgrenzen} zusammengefasst.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|r|p{5.6cm}|}
+        \hline
+        \textbf{Größe} & \textbf{Wert} & \textbf{Begründung} \\
+        \hline
+        Betriebsspannung & 50,4\,V & 12S voll geladen \\
+        Auslegungsspannung & 54,6\,V & Reserve der Elektronik gegenüber der Betriebsspannung \\
+        Sperrspannung Leistungsbauteile & 100\,V & Derating-Faktor 1,8 bis 2,0 \\
+        Dauerstrom je Phase & 19\,A & Nennstrom des Motors \\
+        Spitzenstrom je Phase & 31\,A & Maximalstrom des Motors \\
+        Layoutauslegung je Phase & 30\,A & Kupferquerschnitt auf den Spitzenstrom gerechnet \\
+        Sicherungsnennstrom & 25\,A & siehe Kapitel \ref{sicherung} \\
+        Schaltfrequenz & 25\,kHz & untere Grenze des \textit{TMC4671} \\
+        \hline
+    \end{tabular}
+    \caption{Auslegungsgrenzen des Antriebs}
+    \label{tab:auslegungsgrenzen}
+\end{table}
+
+Verpolschutzdiode, Überspannungsschutz, Zwischenkreiskondensatoren und
+Leistungstransistoren liegen damit sämtlich oberhalb der höchsten im Betrieb
+auftretenden Akkuspannung.\\
+Die Auslegungsspannung von 54,6\,V liegt bewusst über den 50,4\,V des Akkus.
+Sie entspricht einem 13S-Akku und bedeutet, dass die Elektronik eine um eine
+Zelle höhere Spannung verträgt, ohne dass ein Bauteil im Leistungspfad getauscht
+werden müsste. Diese Reserve ist jedoch eine Reserve der \textit{Elektronik},
+keine Ausbaustufe des Antriebs: Der Motor ist laut Herstellerangabe nur bis 12S
+spezifiziert (Kapitel \ref{motorwahl}). Eine höhere Akkuspannung setzt deshalb
+einen anderen Motor voraus. Der Nutzen der Reserve liegt darin, dass die
+Elektronik auch dann innerhalb ihrer Grenzen bleibt, wenn die Spannung im
+Betrieb kurzzeitig über den Nennwert steigt.
+
+\subsection{Warum die Sperrspannung doppelt so hoch liegt}
+
+Eine Sperrspannung von 100\,V bei 50,4\,V Betriebsspannung sieht nach
+Überdimensionierung aus. Sie ist keine, und zwar aus zwei unabhängigen Gründen.\\
+Der erste ist das Schaltverhalten selbst. Beim Abschalten eines Transistors
+treibt die Streuinduktivität der Zuleitung den Strom weiter und erzeugt über der
+Drain-Source-Strecke eine Spannungsspitze
+\[
+  u_{DS} = U_{ZK} + L_\sigma \cdot \frac{\mathrm{d}i}{\mathrm{d}t}
+\]
+Bei einem Stromgradienten in der Größenordnung von einem Ampere je Nanosekunde
+genügen schon einige Nanohenry Streuinduktivität, um Spitzen von mehreren zehn
+Volt zu erzeugen. Diese Spitze liegt auf der Zwischenkreisspannung auf.\\
+Der zweite Grund ist das übliche Derating. Leistungstransistoren werden nicht an
+ihrer Datenblattgrenze betrieben, sondern mit einem Sicherheitsfaktor von etwa
+1,8 bis 2,0 auf die höchste dauerhaft auftretende Spannung. Aus 54,6\,V
+Auslegungsspannung folgt damit unmittelbar die nächstgrößere marktgängige
+Spannungsklasse, und das sind 100\,V.
+
+\subsection{Rückspeisung beim Bremsen}
+
+Was die 100\,V nicht abdecken, ist der Generatorbetrieb über längere Zeit.
+Bremst das Fahrzeug, arbeiten die Motoren als Generatoren und speisen in den
+Zwischenkreis zurück. Solange der Akku angeschlossen ist, nimmt er diese Energie
+auf. Trennt das Batteriemanagement den Akku ab, bleibt als Energiespeicher nur
+die Zwischenkreiskapazität, und die ist mit 120\,\textmu F bewusst klein
+gehalten, weil die Platine flach bauen soll.\\
+Die kinetische Energie des Fahrzeugs übersteigt die Energie, die diese Kapazität
+bei 100\,V aufnehmen kann, um Größenordnungen. Die Zwischenkreisspannung würde
+innerhalb von Millisekunden über jede Transistorspannungsklasse hinauslaufen,
+eine höhere Sperrspannung hilft hier also nicht. Dieser Fall ist nicht durch
+Bauteilauswahl, sondern durch die Regelung abzudecken:
+
+\begin{itemize}
+    \item Die Zwischenkreisspannung wird gemessen, und oberhalb einer Schwelle
+        knapp über der Ladeschlussspannung wird die Rückspeisung abgeschaltet.
+    \item Alternativ führt ein Bremssteller die Energie in einen
+        Lastwiderstand ab. Der \textit{TMC4671} stellt dafür einen eigenen
+        Ausgang bereit, der auf der Platine auf einen Messpunkt geführt ist.
+\end{itemize}
+
+\subsection{Zur Sicherung} \label{sicherung}
+
+Der Sicherungsnennstrom von 25\,A liegt unter dem Motorspitzenstrom von 31\,A.
+Das ist beabsichtigt: Die Sicherung soll den Dauerfehler abdecken, nicht die
+kurzen Stromspitzen beim Anfahren, und die Auslösekennlinie der eingesetzten
+Schmelzsicherung lässt 31\,A für einige Sekunden zu.\\
+Entscheidender als der Nennwert ist bei 50,4\,V die Spannungsfestigkeit.
+Kfz-Flachsicherungen, wie sie im Modellbau üblich sind, sind genormt nur bis
+32\,V Gleichspannung spezifiziert. Bei 50,4\,V ist im Kurzschlussfall nicht
+gewährleistet, dass der Lichtbogen im Halter sicher gelöscht wird. Die Endstufe
+verwendet deshalb eine oberflächenmontierte Sicherung \textit{Eaton 1025HC25-RTR}
+mit 72\,V Gleichspannungsfestigkeit, 25\,A Nennstrom und einem Schaltvermögen
+von 500\,A. Sie baut zugleich flach und erfüllt damit die Anforderung an die
+Bauhöhe aus Kapitel \ref{anforderungen}.

@@ -1,0 +1,173 @@
+\section{Feldorientierte Regelung} \label{grundlagenFOC}
+
+Ein bürstenloser Motor erzeugt dann das größte Drehmoment je Ampere, wenn das
+Magnetfeld der Statorwicklungen genau senkrecht auf dem Feld der
+Rotormagnete steht. Bei einem Gleichstrommotor sorgt der mechanische Kommutator
+von selbst dafür. Beim BLDC-Motor muss die Elektronik diese Lage in jedem
+Augenblick herstellen, obwohl sich der Rotor dreht und die drei Phasenströme
+sinusförmig wechseln.\\
+Die feldorientierte Regelung (englisch \textit{Field Oriented Control}, FOC)
+löst das, indem sie die drei Phasenströme in ein Koordinatensystem umrechnet,
+das sich mit dem Rotor mitdreht. In diesem System sind die Ströme keine
+Wechselgrößen mehr, sondern zwei Gleichgrößen, die sich wie bei einem
+Gleichstrommotor mit einfachen PI-Reglern regeln lassen
+\cite{ti_bpra073_foc, microchip_foc}.
+
+\subsection{Die zwei Koordinatentransformationen}
+
+Abbildung~\ref{fig:foc_zeiger} zeigt die drei beteiligten Koordinatensysteme.
+Die Wicklungsachsen $a$, $b$ und $c$ stehen fest im Stator und sind um je
+120\,° versetzt. Das $\alpha\beta$-System steht ebenfalls fest, hat aber nur
+zwei senkrechte Achsen. Das $dq$-System ist fest mit dem Rotor verbunden und
+dreht sich um den elektrischen Rotorwinkel $\theta$ mit. Die $d$-Achse zeigt in
+Richtung des Rotorflusses, die $q$-Achse steht senkrecht darauf
+\cite{ti_bpra073_foc}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[scale=2.2, >={Stealth[length=2.5mm]}]
+        % Statorachsen a, b, c
+        \foreach \w/\n in {0/a, 120/b, 240/c} {
+            \draw[gray!70, dashed] (0,0) -- (\w:1.45) node[anchor=\w+180, gray] {$\n$};
+        }
+        % alpha-beta
+        \draw[->, thick] (0,0) -- (1.6,0) node[right] {$\alpha$};
+        \draw[->, thick] (0,0) -- (0,1.5) node[above] {$\beta$};
+        % d-q, um theta = 40 Grad gedreht
+        \draw[->, thick, blue] (0,0) -- (40:1.6) node[above right] {$d$};
+        \draw[->, thick, blue] (0,0) -- (130:1.5) node[above left] {$q$};
+        \draw[blue] (0.55,0) arc (0:40:0.55);
+        \node[blue] at (20:0.72) {$\theta$};
+        % Stromzeiger i_s = (i_d, i_q) im dq-System
+        \coordinate (Id) at (40:0.45);
+        \coordinate (Iq) at (130:1.0);
+        \coordinate (Is) at ($(Id)+(Iq)$);
+        \draw[red, densely dotted] (Id) -- (Is) -- (Iq);
+        \draw[->, very thick, red] (0,0) -- (Is) node[above right] {$\vec{i}_s$};
+        \draw[->, red!70!black, thick] (0,0) -- (Id) node[below right, xshift=-1mm] {$i_d$};
+        \draw[->, red!70!black, thick] (0,0) -- (Iq) node[left] {$i_q$};
+    \end{tikzpicture}
+    \caption{Statorachsen $a,b,c$, ruhendes $\alpha\beta$-System und mit dem
+        Rotor drehendes $dq$-System. Der Stromzeiger $\vec{i}_s$ zerfällt in
+        den feldbildenden Anteil $i_d$ und den drehmomentbildenden Anteil $i_q$.}
+    \label{fig:foc_zeiger}
+\end{figure}
+
+\paragraph{Clarke-Transformation.} Weil die Summe der drei Phasenströme null
+ist ($i_a + i_b + i_c = 0$), genügen zwei gemessene Ströme, um den Stromzeiger
+in das $\alpha\beta$-System umzurechnen \cite{ti_bpra073_foc}:
+\begin{equation}
+    i_\alpha = i_a, \qquad
+    i_\beta  = \frac{i_a + 2\,i_b}{\sqrt{3}}
+    \label{eq:clarke}
+\end{equation}
+
+\paragraph{Park-Transformation.} Mit dem Rotorwinkel $\theta$ wird der Zeiger
+anschließend in das mitdrehende $dq$-System gedreht \cite{ti_bpra073_foc}:
+\begin{equation}
+    \begin{array}{rl}
+        i_d = & \phantom{-}i_\alpha \cos\theta + i_\beta \sin\theta \\[1mm]
+        i_q = & -i_\alpha \sin\theta + i_\beta \cos\theta
+    \end{array}
+    \label{eq:park}
+\end{equation}
+
+Dreht sich der Rotor gleichmäßig und ist die Last konstant, bleiben $i_d$ und
+$i_q$ konstant, obwohl $i_a$, $i_b$ und $i_c$ sinusförmig schwingen. Das ist
+der Kern des Verfahrens.
+
+\subsection{Bedeutung von $i_d$ und $i_q$}
+
+Im $dq$-System ist das Drehmoment proportional zum Produkt aus Rotorfluss
+$\Psi_R$ und $q$-Anteil des Stroms \cite{ti_bpra073_foc}. Bei einem Motor mit
+Permanentmagneten ist der Rotorfluss fest, das Drehmoment hängt damit linear
+vom $q$-Strom ab:
+\begin{equation}
+    M \sim \Psi_R \cdot i_q \qquad\Rightarrow\qquad M = k_T \cdot i_q
+    \label{eq:foc_moment}
+\end{equation}
+Die Proportionalitätskonstante $k_T$ ist die Drehmomentkonstante des Motors,
+für den hier eingesetzten Motor 45,9\,mN\,m/A
+(Abschnitt~\ref{motorwahl}). Der $d$-Anteil trägt nichts zum Drehmoment bei,
+erwärmt aber die Wicklung. Im Normalbetrieb wird er deshalb auf null geregelt
+($i_{d,\text{soll}} = 0$).
+
+\subsection{Regelkreis}
+
+Abbildung~\ref{fig:foc_regelkreis} zeigt den vollständigen Stromregelkreis.
+Zwei PI-Regler vergleichen $i_d$ und $i_q$ mit ihren Sollwerten und liefern die
+Spannungen $u_d$ und $u_q$. Die inverse Park-Transformation dreht diese
+zurück in das ruhende System, und die Raumzeigermodulation (SVPWM) erzeugt
+daraus die Tastgrade für die drei Halbbrücken \cite{ti_bpra073_foc}. Die
+Rotorlage $\theta$ kommt von den Hall-Sensoren des Motors.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        blk/.style={draw, thick, minimum height=9mm, minimum width=13mm, align=center, font=\small},
+        sum/.style={draw, thick, circle, inner sep=0pt, minimum size=4mm},
+        >={Stealth[length=2mm]}, font=\small]
+        % Sollwerte, Summenstellen, PI-Regler
+        \node[sum] (sq) at (0, 0.7) {};
+        \node[sum] (sd) at (0.5,-0.7) {};
+        \draw[<-] (sq.west) -- ++(-0.9,0) node[left] {$i_{q,\text{soll}}$};
+        \draw[<-] (sd.west) -- ++(-1.4,0) node[left] {$i_{d,\text{soll}} = 0$};
+        \node[blk] (piq) at (1.4, 0.7) {PI};
+        \node[blk] (pid) at (1.4,-0.7) {PI};
+        \draw[->] (sq) -- (piq);
+        \draw[->] (sd) -- (pid);
+        % inverse Park, SVPWM, Bruecke, Motor
+        \node[blk, minimum height=24mm] (ipark) at (3.6,0) {Park\\invers};
+        \draw[->] (piq) -- node[above] {$u_q$} (piq -| ipark.west);
+        \draw[->] (pid) -- node[above] {$u_d$} (pid -| ipark.west);
+        \node[blk, minimum height=24mm] (svm) at (6.0,0) {SVPWM};
+        \draw[->] ([yshift=4mm]ipark.east) -- node[above] {$u_\alpha$} ([yshift=4mm]svm.west);
+        \draw[->] ([yshift=-4mm]ipark.east) -- node[below] {$u_\beta$} ([yshift=-4mm]svm.west);
+        \node[blk, minimum height=24mm] (br) at (8.6,0) {Drei-\\phasen-\\brücke};
+        \draw[->] (svm) -- node[above] {PWM} (br);
+        \node[draw, thick, circle, minimum size=12mm] (m) at (10.8,0) {M};
+        \draw[->] (br) -- coordinate (tap) (m);
+        \fill (tap) circle (0.6mm);
+        % Hall-Sensoren unter dem Motor
+        \node[blk] (hall) at (10.8,-1.65) {Hall-\\Sensoren};
+        \draw[->] (m) -- (hall);
+        % Strommessung -> Clarke -> Park -> Summenstellen
+        \node[blk] (clarke) at (6.6,-2.9) {Clarke};
+        \node[blk] (park) at (3.6,-2.9) {Park};
+        \draw[->] (tap) |- node[pos=0.8, above] {$i_a, i_b$} (clarke.east);
+        \draw[->] (clarke) -- node[above] {$i_\alpha, i_\beta$} (park);
+        \draw[->] ([yshift=2mm]park.west) -| node[pos=0.25, above] {$i_q$} (sq.south);
+        \draw[->] ([yshift=-2mm]park.west) -| node[pos=0.25, below] {$i_d$} (sd.south);
+        \node at ($(sq.south)+(-0.2,-0.15)$) {\scriptsize $-$};
+        \node at ($(sd.south)+(-0.2,-0.15)$) {\scriptsize $-$};
+        % Rotorlage theta
+        \draw[->] (hall.west) -- node[pos=0.1, above] {$\theta$} (3.6,-1.65) -- (ipark.south);
+        \draw[->] (hall.south) |- (3.6,-3.8) node[pos=0.75, above] {$\theta$} -- (park.south);
+    \end{tikzpicture}
+    \caption{Stromregelkreis der feldorientierten Regelung}
+    \label{fig:foc_regelkreis}
+\end{figure}
+
+Über diesem Stromregelkreis kann ein Drehzahl- oder Lageregler liegen, der den
+Sollwert $i_{q,\text{soll}}$ vorgibt. Weil das Drehmoment nach
+Gleichung~(\ref{eq:foc_moment}) direkt proportional zu $i_q$ ist, entspricht der
+Stromsollwert einem Drehmomentsollwert. In diesem Projekt rechnet der
+Kommutierungscontroller \textit{TMC4671} auf der Endstufe den gesamten
+Regelkreis in Hardware \cite{adi_tmc4671}. Zwischen den Flanken der
+Hall-Sensoren interpoliert er die Rotorlage, sodass $\theta$ trotz der groben
+Sensorauflösung stetig verläuft.
+Der Mikrocontroller gibt nur noch das gewünschte Drehmoment oder die gewünschte
+Drehzahl vor.
+
+\subsection{Raumzeigermodulation}
+
+Die Raumzeigermodulation (\textit{Space Vector PWM}, SVPWM) setzt die
+Spannungen $u_\alpha$ und $u_\beta$ in Schaltzeiten der drei Halbbrücken um.
+Gegenüber einer einfachen sinusförmigen PWM nutzt sie die
+Zwischenkreisspannung besser aus: Die größte erreichbare Strangspannung
+steigt um den Faktor $2/\sqrt{3}$, also um rund 15\,\%. Bei gleicher
+Akkuspannung erreicht der Motor damit eine höhere Drehzahl
+\cite{ti_spra524_svpwm}.
+
+% TODO: Totzeit und Mindesteinschaltdauer als Grenzen der Umsetzung ergaenzen
+% (Bezug zum Gatetreiber im Endstufen-Kapitel).

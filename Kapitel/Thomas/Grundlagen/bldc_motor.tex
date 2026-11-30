@@ -1,0 +1,46 @@
+\section{Der BLDC-Motor} \label{grundlagenBLDC}
+
+Ein bürstenloser Gleichstrommotor (\textit{Brushless DC}, BLDC) trägt die
+Permanentmagnete auf dem Rotor und die Wicklungen im Stator
+\cite{microchip_an885}. Beim klassischen Gleichstrommotor ist es umgekehrt:
+Dort drehen sich die Wicklungen, und ein mechanischer Kommutator aus Bürsten und
+Lamellen schaltet den Strom im richtigen Moment um. Beim BLDC-Motor erfolgt die Kommutierung elektronisch: Die Motorsteuerung verwendet die erfasste oder geschätzte Rotorposition, um die Ströme in den drei Statorphasen zum richtigen Zeitpunkt umzuschalten.
+
+\subsection{Aufbau}
+
+Die drei Wicklungsstränge sind meist im Stern geschaltet, der Sternpunkt ist
+nicht herausgeführt \cite{microchip_an885}. Nach außen gibt es also drei
+Anschlüsse, und es fließt immer Strom durch mindestens zwei Stränge in Reihe.\\
+Der hier eingesetzte Motor ist ein Außenläufer \cite{flipsky_5055}: Der Rotor ist eine Glocke mit
+innen liegenden Magneten, die sich um den feststehenden Stator dreht. Die
+Bauform bietet bei gleichem Durchmesser einen großen Hebelarm für die
+Magnetkraft und damit ein hohes Drehmoment. Er hat 14 Magnetpole, also sieben
+Polpaare. Eine mechanische Umdrehung entspricht damit sieben elektrischen Perioden der Phasenströme.
+
+\subsection{Kennwerte}
+
+Drei Kennwerte bestimmen, welche Spannung und welchen Strom ein BLDC-Motor
+braucht:
+
+\begin{itemize}
+    \item Die \textbf{Drehzahlkonstante} $K_V$ gibt an, wie schnell der Motor
+        im Leerlauf je Volt Klemmenspannung dreht, in min$^{-1}$/V.
+    \item Die \textbf{Drehmomentkonstante} $k_T$ gibt das Drehmoment je Ampere
+        an. Sie hängt fest mit der Drehzahlkonstante zusammen: Je höher ein
+        Motor dreht, desto weniger Drehmoment erzeugt er je Ampere.
+    \item Der \textbf{Wicklungswiderstand} und die \textbf{Induktivität}
+        bestimmen, wie schnell sich der Strom ändern lässt und wie viel Wärme er
+        in der Wicklung erzeugt.
+\end{itemize}
+
+Für den eingesetzten Motor sind diese Werte in Abschnitt~\ref{motorwahl}
+zusammengestellt.
+
+\subsection{Gegenspannung}
+
+Dreht sich der Rotor, induzieren seine Magnete in den Statorwicklungen eine
+Spannung, die der angelegten Spannung entgegenwirkt. Diese Gegenspannung oder
+Rück-EMK (elektromotorische Kraft) wächst proportional mit der Drehzahl
+\cite{microchip_an885}. Sie begrenzt die erreichbare Drehzahl: Erreicht sie die Versorgungsspannung, fließt kein Strom mehr. Ihr Verlauf ist bei manchen Motoren eher trapezförmig, bei anderen eher
+sinusförmig.\\
+Für die Kommutierung ist die Gegenspannung doppelt wichtig. Sensorlose Verfahren bestimmen die Rotorlage aus ihrem Nulldurchgang. Im Stillstand ist sie jedoch null, sodass diese Verfahren dort keine Rotorlage liefern. Für ein Anfahren mit vollem Drehmoment aus dem Stillstand sind deshalb Lagesensoren im Motor erforderlich, beim hier eingesetzten Motor drei Hall-Sensoren.

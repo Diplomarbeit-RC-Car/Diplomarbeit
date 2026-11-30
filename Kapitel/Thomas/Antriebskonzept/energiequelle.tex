@@ -1,0 +1,78 @@
+\section{Energiequelle und Spannungsebenen} \label{spannungsebenen}
+
+Als Energiequelle dient ein Lithium-Polymer-Akku mit zwölf in Reihe
+geschalteten Zellen (12S). Daraus ergeben sich die Spannungen, für die die gesamte Elektronik ausgelegt sein muss (Tabelle~\ref{tab:akkuspannung}).
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|r|l|}
+        \hline
+        \textbf{Zustand} & \textbf{Spannung} & \textbf{Bemerkung} \\
+        \hline
+        Voll geladen (4,20\,V je Zelle) & 50,4\,V & oberer Auslegungspunkt im Betrieb \\
+        Nennspannung (3,70\,V je Zelle) & 44,4\,V & typischer Arbeitspunkt \\
+        Entladeschluss (3,00\,V je Zelle) & 36,0\,V & untere Grenze \\
+        \hline
+    \end{tabular}
+    \caption{Spannungsbereich des 12S-Akkus}
+    \label{tab:akkuspannung}
+\end{table}
+
+Aus dieser einen Quelle werden alle übrigen Spannungen auf der Steuerplatine
+erzeugt. Der Motorzwischenkreis liegt dagegen direkt an der Akkuspannung,
+zwischen Akku und Dreiphasen-Brücke sitzt kein Wandler, sondern nur Sicherung
+und Verpolschutz.
+
+\subsection{Übersicht der Spannungsebenen}
+
+Tabelle~\ref{tab:spannungsebenen} zeigt alle Spannungsebenen des Fahrzeugs im Überblick.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|l|l|l|p{4.0cm}|}
+        \hline
+        \textbf{Schiene} & \textbf{Wandler} & \textbf{Quelle} & \textbf{Verbraucher} \\
+        \hline
+        VBAT\_PROT & F1, D1, D2 & Akku & alle Wandler \\
+        V\_SERVO 6,0 / 7,4\,V & \textit{LM5146} & VBAT\_PROT & vier Servos, 5V\_LED \\
+        5V\_LOGIC & \textit{LMR38020} & VBAT\_PROT oder USB & 3V3-Wandler, Empfänger, Pegelwandler \\
+        3V3 & \textit{TLV62569} & 5V\_LOGIC & Mikrocontroller, Sensorik, microSD \\
+        5V\_LED & \textit{TPS563201} & V\_SERVO & ARGB-Kette, Scheinwerfer \\
+        5V\_MOT / 3V3\_MOT & 2$\times$ \textit{TPS22918} & 5V\_LOGIC / 3V3 & Logik der vier Endstufen \\
+        \hline
+    \end{tabular}
+    \caption{Spannungsebenen der Steuerplatine}
+    \label{tab:spannungsebenen}
+\end{table}
+
+% TODO: Datenblatt-Quellen fuer LM5146, LMR38020, TLV62569, TPS563201 und
+% TPS22918 in Datasheet-Quellen/Datenblaetter/datenblaetter.bib eintragen und in
+% der Tabelle zitieren. Bisher ist dort von diesen Bausteinen keiner enthalten.
+
+\subsection{Begründung der Aufteilung}
+
+Es wäre einfacher, alle 5\,V-Verbraucher an einen einzigen Wandler zu hängen.
+Die Aufteilung auf mehrere Schienen folgt aber aus dem Lastverhalten:
+
+\begin{itemize}
+    \item \textbf{Servos und Beleuchtung bekommen eine eigene Schiene.} Ein
+        blockierendes Servo zieht sprunghaft mehrere Ampere, eine ARGB-Kette bei
+        Weiß rund 60\,mA je Leuchtdiode. Hingen diese Lasten am Logikregler,
+        würde die Betriebsspannung des Mikrocontrollers bei jedem Lenkeinschlag
+        einbrechen.
+    \item \textbf{Die Endstufenlogik hängt an Lastschaltern.} 5V\_MOT und
+        3V3\_MOT werden über zwei \textit{TPS22918} vom Mikrocontroller
+        freigegeben. Das hat drei Wirkungen: Die Endstufen laufen erst an, wenn
+        der Controller initialisiert ist, sie lassen sich per Firmware neu
+        starten, und beim Programmieren am Schreibtisch, wenn die Platine nur
+        über USB versorgt wird, bleiben sie aus. Die dafür veranschlagten
+        0,75\,A würden einen USB-Anschluss überlasten.
+    \item \textbf{USB speist über eine Entkopplungsdiode mit ein.}
+        Mikrocontroller, Sensorik und Speicherkarte laufen damit ohne Akku. Die
+        Diode verhindert, dass der Abwärtswandler in den angeschlossenen Rechner
+        zurückspeist.
+\end{itemize}
+
+Die Trennung in eine \grqq laute\grqq{} und eine \grqq leise\grqq{}
+Versorgungsseite zieht sich durch den ganzen Entwurf. Sie taucht im Layout als
+getrennte Masseführung wieder auf.

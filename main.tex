@@ -3,7 +3,7 @@
    fontsize = 11pt,
    twoside = true,
    paper=a4,
-   open=right
+   open=any
 ]{scrreprt}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -29,6 +29,7 @@
 \addbibresource{Datasheet-Quellen/Bilder/bilder.bib}
 
 \usepackage{graphicx}
+\raggedbottom % keine gestreckten Absatzabstaende
 \geometry{
    %papersize={210mm, 297mm},
    includeheadfoot,
@@ -155,6 +156,14 @@
 \include{Kapitel/Matthias/015_Fernsteuerung}
 \include{Kapitel/Matthias/020_IMU}
 \include{Kapitel/Matthias/030_Motor}
+
+\include{Kapitel/Thomas/025_Grundlagen}
+\include{Kapitel/Thomas/030_Antriebskonzept}
+% noch in Arbeit: \include{Kapitel/Thomas/040_Steuerplatine}
+% noch in Arbeit: \include{Kapitel/Thomas/050_Endstufe}
+% noch in Arbeit: \include{Kapitel/Thomas/055_Verbindungsplatine}
+% noch in Arbeit: \include{Kapitel/Thomas/060_Leiterplattenentwurf}
+% noch in Arbeit: \include{Kapitel/Thomas/070_Inbetriebnahme}
 
 \printbibliography
 

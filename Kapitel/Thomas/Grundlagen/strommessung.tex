@@ -1,0 +1,59 @@
+\section{Phasenstrommessung} \label{grundlagenStrommessung}
+
+Die feldorientierte Regelung braucht in jedem PWM-Takt die Ströme der
+Motorphasen. Wie sie gemessen werden, bestimmt Genauigkeit, Verluste und
+Aufwand der Endstufe.
+
+\subsection{Messverfahren}
+
+\begin{itemize}
+    \item \textbf{Low-Side-Shunt}: Ein Messwiderstand liegt zwischen dem
+        unteren Transistor jeder Halbbrücke und Masse. Die Messspannung bezieht
+        sich auf Masse und kann mit einem einfachen Verstärker erfasst werden,
+        wie er in vielen Gatetreibern bereits enthalten ist \cite{ti_drv8323r}.
+        Gemessen werden kann aber nur, solange der untere Transistor leitet.
+    \item \textbf{Inline-Shunt}: Der Messwiderstand liegt direkt in der
+        Motorleitung und misst immer. Sein Potenzial springt jedoch mit dem
+        Phasenknoten zwischen 0 und 50\,V, und der Verstärker muss diese
+        Gleichtaktsprünge unterdrücken. Solche Verstärker sind deutlich teurer.
+    \item \textbf{Hall-Stromsensor}: Ein Magnetfeldsensor misst den Strom
+        berührungslos und galvanisch getrennt, hat aber mehr Offset, mehr
+        Temperaturdrift und eine größere Bauform.
+\end{itemize}
+
+Die Endstufe verwendet Low-Side-Shunts mit 1\,m$\Omega$, weil der Gatetreiber
+die drei Messverstärker bereits enthält
+(Abschnitt~\ref{endstufeGatetreiber}).
+
+\subsection{Abtastzeitpunkt}
+
+Bei Low-Side-Messung fließt der Phasenstrom nur dann durch den Shunt, wenn der
+untere Transistor eingeschaltet ist. Der Analog-Digital-Wandler muss deshalb
+genau in dieser Phase abtasten, typischerweise in der Mitte des
+Low-Side-Pulses, wo die Schaltvorgänge abgeklungen sind. Die Abtastung wird im Kommutierungscontroller hardwareseitig mit der PWM synchronisiert \cite{adi_tmc4671}. Bei sehr großen Tastgraden wird der Low-Side-Puls einer
+Phase so kurz, dass dort keine saubere Messung mehr möglich ist. Weil die
+Summe der drei Ströme null ist, lässt sich dieser Strom dann aus den beiden
+anderen berechnen.
+
+\subsection{Kelvin-Anschluss}
+
+Bei 30\,A erzeugt bereits eine kurze Leiterbahn von 0,1\,m$\Omega$ einen
+Spannungsabfall von 3\,mV. Das sind 10\,\% der Messspannung am
+1-m$\Omega$-Shunt. Die beiden Messleitungen werden deshalb getrennt vom
+Laststrom direkt an den Pads des Shunts abgegriffen (Kelvin-Anschluss) und als
+eng benachbartes Paar zum Verstärker geführt. So geht nur der Spannungsabfall
+am Shunt selbst in die Messung ein.
+
+\subsection{Fehlerquellen}
+
+\begin{itemize}
+    \item \textbf{Toleranz des Shunts}: Ein Shunt mit 1\,\% Toleranz erzeugt
+        einen Verstärkungsfehler in derselben Größe.
+    \item \textbf{Temperaturkoeffizient}: Der Shunt erwärmt sich bei 30\,A um
+        einige zehn Kelvin; sein Widerstand ändert sich dabei je nach Typ um
+        einige Zehntelprozent.
+    \item \textbf{Offset des Verstärkers}: Schon wenige Millivolt Offset am
+        Ausgang entsprechen bei einer Verstärkung von 20 und 1\,m$\Omega$
+        einigen hundert Milliampere. Der Kommutierungscontroller misst den
+        Offset bei stromlosem Motor und zieht ihn ab \cite{adi_tmc4671}.
+\end{itemize}

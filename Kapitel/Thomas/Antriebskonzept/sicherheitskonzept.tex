@@ -1,0 +1,83 @@
+\section{Sicherheitskonzept} \label{sicherheitskonzept}
+
+Ein 12S-Akku mit 50,4\,V ist kein harmloses Spannungsniveau mehr. Die Spannung
+liegt zwar unter der Grenze von 60\,V Gleichspannung, bis zu der sie als
+Schutzkleinspannung gilt und ohne Berührungsschutz verwendet werden darf. Die
+eigentliche Gefahr ist aber die Energie, die ein solcher Akku in kurzer Zeit
+abgeben kann. Das Sicherheitskonzept betrachtet deshalb vor allem
+Kurzschluss, Überspannung, Übertemperatur und den Ausfall der Steuerung.
+
+% TODO (Thomas): Norm fuer die 60-V-Grenze (Schutzkleinspannung) als Quelle
+% ergaenzen, z. B. aus dem Unterricht oder der OVE-/IEC-Norm.
+
+\subsection{Kurzschluss}
+
+Ein 12S-Lithium-Polymer-Akku hat einen Innenwiderstand von einigen zehn
+Milliohm. Zusammen mit Kabel und Steckern ergibt sich ein Kurzschlussstrom im
+Bereich von über tausend Ampere. Dagegen schützen gestaffelte Maßnahmen:
+
+\begin{itemize}
+    \item Jede Endstufe hat eine eigene 25-A-Sicherung im Akkupfad
+        (Abschnitt~\ref{sicherung}), die Steuerplatine eine eigene 4-A-Sicherung
+        (Abschnitt~\ref{steuerplatineEingang}).
+    \item Der Gatetreiber erkennt einen Kurzschluss einer Halbbrücke über die
+        Drain-Source-Spannung innerhalb von Mikrosekunden und schaltet ab,
+        lange bevor eine Schmelzsicherung reagiert
+        (Abschnitt~\ref{endstufeSchutz}).
+    \item Alle Bauteile im Leistungspfad sind für 100\,V ausgelegt
+        (Abschnitt~\ref{auslegungsgrenzen}).
+\end{itemize}
+
+% TODO (Thomas): Das Schaltvermoegen der Endstufensicherung (500 A) liegt unter
+% dem moeglichen Kurzschlussstrom des Akkus. Pruefen, ob im Akkukabel eine
+% Hauptsicherung mit hoeherem Schaltvermoegen vorgesehen wird, und hier ergaenzen.
+
+\subsection{Anstecken des Akkus}
+
+Beim Anstecken des Akkus laden sich die Zwischenkreiskondensatoren aller vier
+Endstufen schlagartig auf. Der Ladestrom ist nur durch die Widerstände von
+Akku, Kabel und Stecker begrenzt und erzeugt den typischen Funken am Stecker.
+Zusammen mit der Induktivität der Akkuleitung kann die Spannung dabei kurz über
+die Akkuspannung hinaus schwingen. Die Suppressordioden auf Endstufen und
+Steuerplatine begrenzen diese Spitzen.
+
+\subsection{Abschalten des Antriebs}
+
+Der Antrieb lässt sich auf drei Wegen stromlos schalten, die unabhängig
+voneinander wirken:
+
+\begin{enumerate}
+    \item Über die gemeinsame Freigabeleitung des Motorbusses sperrt der
+        Mikrocontroller alle vier Gatetreiber gleichzeitig. Ein
+        Pull-down-Widerstand hält die Treiber gesperrt, solange die Leitung
+        nicht aktiv getrieben wird.
+    \item Über die Lastschalter der Endstufenlogik schaltet er die gesamte
+        Logikversorgung der Endstufen ab (Abschnitt~\ref{steuerplatineLogik}).
+    \item Das Abziehen des Akkus trennt den Leistungspfad vollständig.
+\end{enumerate}
+
+\subsection{Ausfall der Steuerung}
+
+Der Kommutierungscontroller behält den zuletzt geschriebenen Sollwert bei, solange kein neuer übertragen wird. Ein Absturz der Fahrzeugsoftware hätte bei einem fahrenden Fahrzeug also zur Folge, dass die Motoren das zuletzt vorgegebene Drehmoment weiter erzeugen. Die Firmware muss deshalb einen Überwachungszeitgeber
+(\textit{Watchdog}) enthalten, der bei ausbleibender Kommunikation die Sollwerte
+aller Endstufen auf null setzt und die Freigabeleitung sperrt. Dasselbe gilt
+für den Ausfall der Fernsteuerung: Bleiben deren Daten aus, sind die Sollwerte ebenfalls auf null zu setzen.
+
+% TODO (Thomas/Matthias): Watchdog-Zeit und Zustand nach Ausloesen
+% (Freilauf oder Bremsen) in der Firmware festlegen und hier eintragen.
+
+\subsection{Übertemperatur und Tiefentladung}
+
+Die Gatetreiber besitzen eine integrierte Übertemperaturabschaltung. Die Temperaturen von
+Motor und Leistungstransistoren misst jede Endstufe zusätzlich und stellt sie
+dem Mikrocontroller zur Verfügung, sodass die Firmware den Stromsollwert vor Erreichen der Grenze reduzieren kann (Abschnitt~\ref{endstufeTMC}).\\
+Die Akkuspannung wird auf der Steuerplatine gemessen
+(Abschnitt~\ref{steuerplatineEingang}). Unterschreitet sie die Entladegrenze,
+muss die Firmware den Antrieb abschalten, bevor die Zellen tiefentladen werden.
+Eine Überwachung der einzelnen Zellen ist auf den Platinen nicht vorgesehen und
+muss durch einen Zellwächter am Balancerstecker des Akkus erfolgen.
+
+\subsection{Rückspeisung}
+
+Beim Bremsen speisen die Motoren Energie in den Zwischenkreis zurück. Wie
+diese begrenzt wird, ist in Abschnitt~\ref{auslegungsgrenzen} beschrieben.

@@ -1,0 +1,56 @@
+\section{Anforderungen an die Leistungselektronik} \label{anforderungen}
+
+Die Anforderungen an den Antrieb ergeben sich aus der Aufgabenstellung des
+Projekts und aus den Kennwerten des gewählten Motors und Akkus.
+
+% TODO: Fahrdynamische Eckdaten ergaenzen, sobald das Chassis steht:
+% Fahrzeugmasse, geforderte Beschleunigung, Hoechstgeschwindigkeit,
+% Raddurchmesser und Getriebeuebersetzung. Daraus laesst sich das geforderte
+% Raddrehmoment herleiten und die Motorwahl sauber begruenden.
+
+\subsection{Funktionale Anforderungen}
+
+\begin{itemize}
+    \item Vier Motoren, einzeln und unabhängig voneinander regelbar.
+    \item Drehmomentregelung aus dem Stand heraus, also auch bei
+        Drehzahl null. Daraus folgt eine Regelung mit Rotorlagerückmeldung. Ein
+        sensorloses Verfahren scheidet aus, weil es die Rotorlage aus der
+        induzierten Spannung ermittelt und diese im Stillstand nicht vorhanden
+        ist.
+    \item Messung des Stroms in jeder der drei Motorphasen.
+    \item Messung der Phasenspannung je Phase, um die induzierte Spannung
+        (Rück-EMK) auswerten zu können.
+    \item Auswertung der im Motor eingebauten Hall-Sensoren sowie eines
+        Temperaturfühlers im Motor.
+    \item Versorgung von vier Servos aus derselben
+        Quelle.
+    \item Ein Programmier- und Diagnosezugang, der auch ohne angeschlossenen
+        Akku funktioniert.
+\end{itemize}
+
+Die Anforderungen nach Strom- und Spannungsmessung in jeder Phase sind der
+Grund, warum die Endstufe deutlich mehr Messtechnik enthält als ein
+handelsüblicher Modellbau-Fahrtregler (ESC). Drei getrennte Strommesspfade und drei
+Spannungsteiler sind für reines Fahren nicht nötig, für eine feldorientierte
+Regelung (FOC) mit Diagnosefähigkeit dagegen schon. Die feldorientierte
+Regelung zerlegt den gemessenen Phasenstrom in einen drehmomentbildenden und
+einen feldbildenden Anteil und regelt beide getrennt. Dafür werden in jedem Regeltakt die Phasenströme und die Rotorlage benötigt. % TODO: \ref auf den FOC-Abschnitt von Matthias setzen, sobald dessen Label existiert.
+Das Verfahren beschreibt Matthias Greil in seinem Kapitel.
+
+\subsection{Nichtfunktionale Anforderungen}
+
+\begin{itemize}
+    \item \textbf{Flache Bauform}: Die vier Endstufen stecken als parallele
+        Karten in einer gemeinsamen Rückwand. Jedes Bauteil, das hoch baut,
+        vergrößert den nötigen Abstand zwischen zwei Steckplätzen und damit die
+        Baulänge des gesamten Antriebsblocks. Diese Anforderung schließt zwei
+        sonst naheliegende Bauformen aus: den bedrahteten
+        Bulk-Elektrolytkondensator und den Sicherungshalter. Die Sicherung
+        ist deshalb direkt auf die Platine gelötet.
+    \item \textbf{Fertigung im Standardprozess}: Die Platinen sollen mit den
+        Standardoptionen des Leiterplattenfertigers bestellbar sein, ohne
+        Sonderprozesse wie Sonderbohrungen. Die 2\,oz-Kupferlagen der Endstufe
+        gehören dort zum Standardangebot.
+    \item \textbf{Tauschbarkeit}: Eine defekte Endstufe muss sich ohne Umlöten
+        und ohne Neukonfiguration ersetzen lassen.
+\end{itemize}
